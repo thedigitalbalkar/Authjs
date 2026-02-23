@@ -1,5 +1,6 @@
-export class JtUtil {
+import jwt from 'jsonwebtoken'; // FIXED
 
+export class JwtUtil {
   static generateToken(userInfo) {
     const token = jwt.sign(
       {
@@ -9,7 +10,9 @@ export class JtUtil {
         role: userInfo.role
       },
       process.env.JWT_SECRET,
-      { expiresIn: "1h" }
+      { expiresIn: '1h' }
     );
+
+    return token; // FIXED
   }
 }

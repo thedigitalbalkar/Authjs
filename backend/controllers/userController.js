@@ -1,10 +1,6 @@
-import { User } from '../models/user.js';
+import { User } from '../models/user.js'; // FIXED
 
-export class UserController {
-  static async createUser(req, res) {
-}}
-
-async function createUser(req, res) {
+export async function createUser(req, res) { // FIXED
   try {
     const { username, email } = req.body;
 
@@ -14,7 +10,7 @@ async function createUser(req, res) {
 
     if (exists) {
       return res.status(409).json({
-        message: "User already exists"
+        message: 'User already exists'
       });
     }
 
@@ -23,36 +19,34 @@ async function createUser(req, res) {
     return res.status(201).json({
       data: newUser,
       userCount: await User.countDocuments(),
-      message: "User created successfully"
+      message: 'User created successfully'
     });
-
   } catch (err) {
     console.error(err);
     return res.status(500).json({
-      message: "Server error while creating user"
+      message: 'Server error while creating user'
     });
   }
 }
 
-async function getUsers(req, res) {
+export async function getUsers(req, res) { // FIXED
   try {
     const users = await User.find();
 
     return res.status(200).json({
       data: users,
       userCount: users.length,
-      message: "Users fetched successfully"
+      message: 'Users fetched successfully'
     });
-
   } catch (err) {
     console.error(err);
     return res.status(500).json({
-      message: "Server error"
+      message: 'Server error'
     });
   }
 }
 
-async function updateUser(req, res) {
+export async function updateUser(req, res) { // FIXED
   try {
     const { id } = req.params;
 
@@ -64,21 +58,18 @@ async function updateUser(req, res) {
 
     if (!updatedUser) {
       return res.status(404).json({
-        message: "User not found"
+        message: 'User not found'
       });
     }
 
     return res.status(200).json({
       data: updatedUser,
-      message: "User updated successfully"
+      message: 'User updated successfully'
     });
-
   } catch (err) {
     console.error(err);
     return res.status(500).json({
-      message: "Server error"
+      message: 'Server error'
     });
   }
 }
-
-module.exports = { createUser, getUsers, updateUser };

@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose from 'mongoose'; // FIXED
 
 const userSchema = new mongoose.Schema({
   fullName: {
@@ -12,7 +12,7 @@ const userSchema = new mongoose.Schema({
   },
   location: {
     type: String,
-    required: true
+    default: 'Unknown' // FIXED
   },
   email: {
     type: String,
@@ -33,4 +33,4 @@ const userSchema = new mongoose.Schema({
   }
 }, { timestamps: true });
 
-export const User = mongoose.model('user', userSchema);
+export const User = mongoose.model('user', userSchema); // FIXED
