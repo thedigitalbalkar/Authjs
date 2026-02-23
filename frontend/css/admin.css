@@ -86,6 +86,119 @@ nav a i:hover {
     padding: 120px 120px;
 }
 
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+.admin-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    margin-top: 20px;
+}
+
+.tab-btn {
+    padding: 8px 16px;
+    cursor: pointer;
+    border: none;
+    background: #eee;
+}
+
+.tab-btn.active {
+    background: #667eea;
+    color: white;
+}
+
+#reportsTab {
+    padding-top: 8px;
+}
+
+#reportsTab.active {
+    display: block;
+}
+
+.reports-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 14px;
+}
+
+.reports-summary .card {
+    background: #fff;
+    border: 1px solid #e6e6e6;
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.reports-summary .card h3 {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 8px;
+}
+
+.reports-summary .card p {
+    font-size: 24px;
+    font-weight: 700;
+    color: #2c3e50;
+}
+
+#downloadCSV {
+    padding: 10px 16px;
+    margin-bottom: 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    font-size: 14px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#downloadCSV:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+}
+
+#locationReport {
+    background: white;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.report-head {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 12px 16px;
+    background: #f4f6f9;
+    font-weight: 600;
+    border-bottom: 1px solid #ddd;
+}
+
+.report-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 12px 16px;
+    border-bottom: 1px solid #eee;
+    transition: background 0.2s ease;
+}
+
+.report-row:hover {
+    background: #f9f9f9;
+}
+
+.report-row:last-child {
+    border-bottom: none;
+}
+
+
 /* PAGE HEADER */
 .admin-header {
     margin-bottom: 2rem;
@@ -587,24 +700,28 @@ nav a i:hover {
     }
 
     .table-row span:nth-child(1)::before {
-        content: "Name";
-    }
+    content: "Name";
+}
 
-    .table-row span:nth-child(2)::before {
-        content: "Username";
-    }
+.table-row span:nth-child(2)::before {
+    content: "Username";
+}
 
-    .table-row span:nth-child(3)::before {
-        content: "Email";
-    }
+.table-row span:nth-child(3)::before {
+    content: "Location";
+}
 
-    .table-row span:nth-child(4)::before {
-        content: "Status";
-    }
+.table-row span:nth-child(4)::before {
+    content: "Email";
+}
 
-    .table-row span:nth-child(5)::before {
-        content: "Actions";
-    }
+.table-row span:nth-child(5)::before {
+    content: "Status";
+}
+
+.table-row span:nth-child(6)::before {
+    content: "Actions";
+}
 
     .actions {
         justify-content: flex-end;
@@ -612,6 +729,20 @@ nav a i:hover {
 
     .actions button {
         font-size: 14px;
+    }
+
+    .reports-summary {
+        flex-direction: column;
+    }
+
+    .report-head,
+    .report-row {
+        grid-template-columns: 1fr;
+        row-gap: 6px;
+    }
+
+    #downloadCSV {
+        width: 100%;
     }
 }
 
@@ -651,4 +782,29 @@ nav a i:hover {
         min-width: auto;
         width: calc(100vw - 40px);
     }
+}.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    margin-top: 14px;
 }
+
+.pagination button {
+    border: 1px solid #ccc;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: #fff;
+    cursor: pointer;
+}
+
+.pagination button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.page-info {
+    font-weight: 600;
+}
+
+

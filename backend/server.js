@@ -10,6 +10,7 @@ import cors from 'cors'; // FIXED
 import { connectDB } from './config/db.js';
 import { userRoutes } from './routes/userRoutes.js'; // FIXED
 import { authRoutes } from './routes/authRoutes.js'; // FIXED
+import { reportRoutes } from './routes/reportRoutes.js'; // FIXED
 
 dotenv.config(); // FIXED
 
@@ -22,6 +23,7 @@ if (process.env.IS_DEV === 'true') {
 }
 
 app.use('/users', userRoutes);
+app.use('/reports', reportRoutes); // FIXED
 app.use('/', authRoutes);
 
 app.get('/', (req, res) => {

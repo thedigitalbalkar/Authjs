@@ -18,7 +18,7 @@ export async function createUser(req, res) { // FIXED
 
     return res.status(201).json({
       data: newUser,
-      userCount: await User.countDocuments(),
+      userCount: await User.countDocuments({ role: { $ne: 'admin' } }), // FIXED
       message: 'User created successfully'
     });
   } catch (err) {
@@ -31,15 +31,26 @@ export async function createUser(req, res) { // FIXED
 
 export async function getUsers(req, res) { // FIXED
   try {
-    const users = await User.find();
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+
+    const skip = (page - 1) * limit;
+    const userFilter = { role: { $ne: 'admin' } }; // FIXED
+
+    const totalUsers = await User.countDocuments(userFilter); // FIXED
+
+    const users = await User.find(userFilter) // FIXED
+      .skip(skip)
+      .limit(limit)
+      .sort({ createdAt: -1 });
 
     return res.status(200).json({
       data: users,
-      userCount: users.length,
-      message: 'Users fetched successfully'
+      totalUsers,
+      totalPages: Math.ceil(totalUsers / limit),
+      currentPage: page,
     });
   } catch (err) {
-    console.error(err);
     return res.status(500).json({
       message: 'Server error'
     });

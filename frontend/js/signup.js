@@ -12,7 +12,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const signupForm = document.getElementById("signupForm");
     const emailInput = document.getElementById("email");
     const emailError = document.getElementById("emailError");
-    // const location = document.getElementById("location").value;
 
     // ================= EMAIL VALIDATION FUNCTION =================
     // Only allows Gmail addresses (can be modified later)
