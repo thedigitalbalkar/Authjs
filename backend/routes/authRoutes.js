@@ -1,18 +1,6 @@
-/**
- * =====================================================
- * AUTH ROUTES
- * =====================================================
- * Responsibilities:
- * 1. Handle authentication-related endpoints
- * 2. Connect login route to controller
- * =====================================================
- */
+import express from 'express'; // FIXED
+import { loginUser } from '../controllers/auth.controller.js'; // FIXED
 
-const express = require('express');
-const { loginUser } = require('../controllers/authController');
+export const authRoutes = express.Router(); // FIXED
 
-const router = express.Router();
-
-router.post('/login', loginUser);
-
-module.exports = router;
+authRoutes.post('/login', loginUser);

@@ -1,4 +1,4 @@
 export const UserRole = {
-  SuperAdmin: 1,
-  Client: 2
-}
+  Admin: 'admin', // FIXED
+  User: 'user' // FIXED
+};

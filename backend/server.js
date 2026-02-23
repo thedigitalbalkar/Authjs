@@ -2,42 +2,36 @@
  * =====================================================
  * MAIN SERVER ENTRY FILE
  * =====================================================
- * Responsibilities:
- * 1. Load environment variables
- * 2. Initialize Express app
- * 3. Apply global middleware
- * 4. Mount route modules
- * 5. Start server
- * =====================================================
  */
 
-import dotenv from 'dotenv'; //fixed
-import express from 'express'; //fixed
-import cors from 'cors'; //fixed
+import dotenv from 'dotenv'; // FIXED
+import express from 'express'; // FIXED
+import cors from 'cors'; // FIXED
 import { connectDB } from './config/db.js';
-import { userRoutes } from './routes/userRoutes.js';
-import { authRoutes } from './routes/authRoutes.js';
+import { userRoutes } from './routes/userRoutes.js'; // FIXED
+import { authRoutes } from './routes/authRoutes.js'; // FIXED
+import { reportRoutes } from './routes/reportRoutes.js'; // FIXED
 
-dotenv.config(); //fixed
+dotenv.config(); // FIXED
 
 const app = express();
 
 app.use(express.json());
 
 if (process.env.IS_DEV === 'true') {
-  console.log('Running in development mode - enabling CORS');
   app.use(cors());
 }
 
 app.use('/users', userRoutes);
+app.use('/reports', reportRoutes); // FIXED
 app.use('/', authRoutes);
 
 app.get('/', (req, res) => {
-  res.send(`Server running on port ${process.env.PORT}`); //fixed
+  res.send(`Server running on port ${process.env.PORT}`); // FIXED
 });
 
 connectDB();
 
 app.listen(process.env.PORT, () => {
-  console.log(`Server running on http://localhost:${process.env.PORT}`); //fixed
+  console.log(`Server running on http://localhost:${process.env.PORT}`); // FIXED
 });

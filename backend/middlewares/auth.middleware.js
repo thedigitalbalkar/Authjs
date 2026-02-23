@@ -1,7 +1,7 @@
-import jwt from 'jsonwebtoken'; //fixed
-import { UserRole } from '../consts/user.const.js'; //fixed
+import jwt from 'jsonwebtoken'; // FIXED
+import { UserRole } from '../consts/user.const.js'; // FIXED
 
-export function authenticate(req, res, next) { //fixed
+export function authenticate(req, res, next) { // FIXED
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -23,7 +23,7 @@ export function authenticate(req, res, next) { //fixed
   }
 }
 
-export function authorizeAdmin(req, res, next) { //fixed
+export function authorizeAdmin(req, res, next) { // FIXED
   if (!req.user || req.user.role !== UserRole.Admin) {
     return res.status(403).json({
       message: 'Admins only'

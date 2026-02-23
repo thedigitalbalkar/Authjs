@@ -1,18 +1,20 @@
 // ================= ADMIN PANEL SCRIPT =================
 // Responsibilities:
 // 1. Protect admin route (JWT check)
-// 2. Fetch users from backend
-// 3. Render users
+// 2. Fetch users with pagination
+// 3. Render users + pagination controls
 // 4. Toggle status
-// 5. Open edit modal
-// 6. Add new users
-// 7. Show toast notifications
+// 5. Add new users
+// 6. Fetch location report
+// 7. Download CSV
 
-const API = "http://localhost:8000/users";
+const USERS_API = "http://localhost:8000/users";
+const REPORTS_API = "http://localhost:8000/reports";
+
+const PAGE_SIZE = 10;
 let users = [];
-
-/* ================= AUTH CONFIG ================= */
-// Adds JWT token to axios requests
+let currentPage = 1;
+let totalPages = 1;
 
 function getAuthConfig() {
     const token = localStorage.getItem("token");
@@ -23,8 +25,6 @@ function getAuthConfig() {
         }
     };
 }
-
-/* ================= TOAST FUNCTION ================= */
 
 function showToast(message, type = "info") {
     const container = document.getElementById("toastContainer");
@@ -43,8 +43,6 @@ function showToast(message, type = "info") {
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    /* ================= AUTH PROTECTION ================= */
-
     const token = localStorage.getItem("token");
 
     if (!token) {
@@ -59,12 +57,15 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
     }
 
-    /* ================= DOM ELEMENTS ================= */
-
     const tableBody = document.getElementById("adminUsersTable");
     const searchInput = document.getElementById("userSearch");
+    const pagination = document.getElementById("usersPagination");
 
-    // Edit Modal
+    const totalUsersEl = document.getElementById("totalUsers");
+    const totalStatesEl = document.getElementById("totalStates");
+    const locationReportEl = document.getElementById("locationReport");
+    const downloadCSVBtn = document.getElementById("downloadCSV");
+
     const editModal = document.getElementById("editUserModal");
     const editIndexInput = document.getElementById("editUserIndex");
     const editFullName = document.getElementById("editFullName");
@@ -73,24 +74,20 @@ document.addEventListener("DOMContentLoaded", function () {
     const saveBtn = document.getElementById("saveUserBtn");
     const closeBtn = document.getElementById("closeModalBtn");
 
-    // 🔒 Prevent editing fullName
-if (editFullName) {
-    editFullName.addEventListener("click", function (e) {
-        e.stopPropagation(); // prevent row click re-trigger
-        showToast("Full name cannot be edited", "warning");
-    });
-}
+    if (editFullName) {
+        editFullName.addEventListener("click", function (e) {
+            e.stopPropagation();
+            showToast("Full name cannot be edited", "warning");
+        });
+    }
 
-// 🔒 Prevent editing email
-if (editEmail) {
-    editEmail.addEventListener("click", function (e) {
-        e.stopPropagation();
-        showToast("Email cannot be edited", "warning");
-    });
-}
+    if (editEmail) {
+        editEmail.addEventListener("click", function (e) {
+            e.stopPropagation();
+            showToast("Email cannot be edited", "warning");
+        });
+    }
 
-
-    // Add User Modal
     const addUserBtn = document.getElementById("addUserBtn");
     const addModal = document.getElementById("addUserModal");
     const closeAddUserModal = document.getElementById("closeAddUserModal");
@@ -98,43 +95,41 @@ if (editEmail) {
 
     const newFullName = document.getElementById("newFullName");
     const newUsername = document.getElementById("newUsername");
+    const locationSelect = document.getElementById("newLocation");
     const freshEmail = document.getElementById("newEmail");
     const newPassword = document.getElementById("newPassword");
     const newStatus = document.getElementById("newStatus");
 
-    /* ================= FETCH USERS ================= */
+    function fetchUsers(page = 1) {
+        currentPage = page;
 
-    function fetchUsers() {
-        axios.get(API, getAuthConfig())
+        axios.get(`${USERS_API}?page=${page}&limit=${PAGE_SIZE}`, getAuthConfig())
             .then(res => {
-
-                console.log("USERS RESPONSE:", res.data);
-                users = res.data.data;
-                console.log("USERS ARRAY:", users);
+                users = res.data.data || [];
+                totalPages = res.data.totalPages || 1;
+                currentPage = res.data.currentPage || page;
 
                 renderUsers(searchInput?.value || "");
+                renderPagination();
             })
             .catch(err => {
                 console.log("FETCH USERS ERROR:", err.response?.data);
-                showToast("Unauthorized access", "warning");
+                showToast("Unable to fetch users", "warning");
             });
     }
-
-    /* ================= RENDER USERS ================= */
 
     function renderUsers(filterText = "") {
         tableBody.innerHTML = "";
 
-        users.forEach((user, index) => {
+        const search = filterText.toLowerCase();
 
+        users.forEach((user) => {
             if (user.role === "admin") return;
 
-            const search = filterText.toLowerCase();
             if (
                 !user.fullName.toLowerCase().includes(search) &&
                 !user.username.toLowerCase().includes(search)
             ) return;
-
 
             const row = document.createElement("div");
             row.className = "table-row";
@@ -143,7 +138,7 @@ if (editEmail) {
             row.innerHTML = `
                 <span>${user.fullName}</span>
                 <span>${user.username}</span>
-                <span>${user.location}</span>
+                <span>${user.location || "Unknown"}</span>
                 <span>${user.email}</span>
                 <span class="status ${user.status}">${user.status}</span>
                 <span class="actions">
@@ -155,59 +150,120 @@ if (editEmail) {
 
             tableBody.appendChild(row);
         });
-        console.log("Rendering:", users);
-
     }
 
-    fetchUsers();
+    function renderPagination() {
+        if (!pagination) return;
+        pagination.innerHTML = "";
 
-    /* ================= SEARCH ================= */
+        if (totalPages <= 1) return;
+
+        const prevBtn = document.createElement("button");
+        prevBtn.textContent = "Prev";
+        prevBtn.disabled = currentPage === 1;
+        prevBtn.addEventListener("click", () => fetchUsers(currentPage - 1));
+        pagination.appendChild(prevBtn);
+
+        const info = document.createElement("span");
+        info.textContent = `Page ${currentPage} of ${totalPages}`;
+        info.className = "page-info";
+        pagination.appendChild(info);
+
+        const nextBtn = document.createElement("button");
+        nextBtn.textContent = "Next";
+        nextBtn.disabled = currentPage === totalPages;
+        nextBtn.addEventListener("click", () => fetchUsers(currentPage + 1));
+        pagination.appendChild(nextBtn);
+    }
+
+    function fetchReport() {
+        axios.get(`${REPORTS_API}/locations`, getAuthConfig())
+            .then(res => {
+                const reportRows = res.data.data || [];
+
+                totalUsersEl.textContent = res.data.totalUsers || 0;
+                totalStatesEl.textContent = reportRows.length;
+
+                locationReportEl.innerHTML = `
+                    <div class="report-head">
+                        <span>State</span>
+                        <span>Users</span>
+                    </div>
+                `;
+
+                reportRows.forEach(item => {
+                    const row = document.createElement("div");
+                    row.className = "report-row";
+                    row.innerHTML = `
+                        <span>${item._id || "Unknown"}</span>
+                        <span>${item.count}</span>
+                    `;
+                    locationReportEl.appendChild(row);
+                });
+            })
+            .catch(err => {
+                console.log("REPORT ERROR:", err.response?.data);
+                showToast("Failed to load reports", "warning");
+            });
+    }
+
+    downloadCSVBtn?.addEventListener("click", async () => {
+        try {
+            const response = await axios.get(`${REPORTS_API}/export`, {
+                ...getAuthConfig(),
+                responseType: "blob"
+            });
+
+            const blob = new Blob([response.data], { type: "text/csv;charset=utf-8;" });
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "users_report.csv";
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            window.URL.revokeObjectURL(url);
+        } catch (err) {
+            console.log("CSV DOWNLOAD ERROR:", err.response?.data || err.message);
+            showToast("CSV download failed", "warning");
+        }
+    });
 
     searchInput?.addEventListener("input", e => {
         renderUsers(e.target.value);
     });
 
-    /* ================= TABLE CLICK (TOGGLE + EDIT) ================= */
-
     tableBody.addEventListener("click", function (e) {
-
-        // ===== TOGGLE STATUS =====
         if (e.target.classList.contains("toggle")) {
-
             e.stopPropagation();
 
             const id = e.target.dataset.id;
             const user = users.find(u => u._id === id);
-            const newStatus = user.status === "active" ? "inactive" : "active";
+            if (!user) return;
+
+            const updatedStatus = user.status === "active" ? "inactive" : "active";
 
             axios.put(
-                `${API}/${id}`,
-                { status: newStatus },
+                `${USERS_API}/${id}`,
+                { status: updatedStatus },
                 getAuthConfig()
             )
-                .then(res => {
-                    const updatedUser = res.data.data;
-
-                    const index = users.findIndex(u => u._id === id);
-                    if (index !== -1) {
-                        users[index] = updatedUser;
-                    }
-                    renderUsers();
+                .then(() => {
+                    fetchUsers(currentPage);
                     showToast("Status updated", "success");
                 });
 
             return;
         }
 
-        // ===== OPEN EDIT MODAL =====
         const row = e.target.closest(".table-row");
         if (!row) return;
 
         const id = row.dataset.id;
         const user = users.find(u => u._id === id);
+        if (!user) return;
 
         editIndexInput.value = id;
-
         editFullName.value = user.fullName;
         editEmail.value = user.email;
         editStatus.value = user.status;
@@ -218,8 +274,6 @@ if (editEmail) {
         editModal.classList.remove("hidden");
     });
 
-    /* ================= EDIT MODAL BUTTONS ================= */
-
     closeBtn.onclick = () => {
         editModal.classList.add("hidden");
     };
@@ -228,19 +282,16 @@ if (editEmail) {
         const id = editIndexInput.value;
 
         axios.put(
-            `${API}/${id}`,
+            `${USERS_API}/${id}`,
             { status: editStatus.value },
             getAuthConfig()
         )
-            .then(res => {
-                users[id] = res.data.data;
-                renderUsers();
+            .then(() => {
+                fetchUsers(currentPage);
                 editModal.classList.add("hidden");
                 showToast("User updated", "success");
             });
     };
-
-    /* ================= ADD USER ================= */
 
     addUserBtn?.addEventListener("click", () => {
         addModal.classList.remove("hidden");
@@ -251,8 +302,7 @@ if (editEmail) {
     });
 
     createUserBtn?.addEventListener("click", () => {
-
-        if (!newFullName.value || !newUsername.value || !freshEmail.value || !newPassword.value) {
+        if (!newFullName.value || !newUsername.value || !freshEmail.value || !newPassword.value || !locationSelect.value) {
             alert("All fields required");
             return;
         }
@@ -260,16 +310,16 @@ if (editEmail) {
         const newUserData = {
             fullName: newFullName.value.trim(),
             username: newUsername.value.trim(),
+            location: locationSelect.value,
             email: freshEmail.value.trim(),
             password: newPassword.value,
             role: "user",
             status: newStatus.value
         };
 
-        axios.post(API, newUserData, getAuthConfig())
-            .then(res => {
-                users.push(res.data.data);
-                renderUsers();
+        axios.post(USERS_API, newUserData, getAuthConfig())
+            .then(() => {
+                fetchUsers(1);
                 addModal.classList.add("hidden");
                 showToast("User created", "success");
             })
@@ -278,12 +328,29 @@ if (editEmail) {
                 showToast("User creation failed", "warning");
             });
 
-        // Reset form
         newFullName.value = "";
         newUsername.value = "";
         freshEmail.value = "";
+        locationSelect.value = "";
         newPassword.value = "";
         newStatus.value = "active";
     });
 
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+
+            btn.classList.add("active");
+
+            const tab = btn.dataset.tab;
+            document.getElementById(tab + "Tab").classList.add("active");
+
+            if (tab === "reports") {
+                fetchReport();
+            }
+        });
+    });
+
+    fetchUsers(1);
 });
