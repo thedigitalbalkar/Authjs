@@ -1,7 +1,9 @@
-import jwt from 'jsonwebtoken'; //fixed
-import { UserRole } from '../consts/user.const.js'; //fixed
+// Authentication + authorization middleware for protected routes.
+import jwt from 'jsonwebtoken'; // FIXED
+import { UserRole } from '../consts/user.const.js'; // FIXED
 
-export function authenticate(req, res, next) { //fixed
+// Validates JWT from Authorization header and attaches decoded payload.
+export function authenticate(req, res, next) { // FIXED
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -23,7 +25,8 @@ export function authenticate(req, res, next) { //fixed
   }
 }
 
-export function authorizeAdmin(req, res, next) { //fixed
+// Allows only admin users to continue.
+export function authorizeAdmin(req, res, next) { // FIXED
   if (!req.user || req.user.role !== UserRole.Admin) {
     return res.status(403).json({
       message: 'Admins only'

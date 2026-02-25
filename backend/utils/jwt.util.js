@@ -1,5 +1,8 @@
-export class JtUtil {
+// JWT utility for creating auth tokens.
+import jwt from 'jsonwebtoken'; // FIXED
 
+export class JwtUtil {
+  // Encodes minimal user identity and role into a short-lived token.
   static generateToken(userInfo) {
     const token = jwt.sign(
       {
@@ -9,7 +12,9 @@ export class JtUtil {
         role: userInfo.role
       },
       process.env.JWT_SECRET,
-      { expiresIn: "1h" }
+      { expiresIn: '1h' }
     );
+
+    return token; // FIXED
   }
 }

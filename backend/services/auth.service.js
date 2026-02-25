@@ -1,25 +1,38 @@
-import user from '../models/user.js';
+// Auth business logic used by auth controller.
+import { User } from '../models/user.js'; // FIXED
+import { JwtUtil } from '../utils/jwt.util.js'; // FIXED
 
 export class AuthService {
-
-  static async login(username, password) {
-    const userInfo = await user.findOne({
+  // Validates credentials and returns token payload contract.
+  static async login(inputValue, password) { // FIXED
+    const userInfo = await User.findOne({
       $or: [
-        { username: username },
-        { email: username }
+        { username: inputValue },
+        { email: inputValue }
       ]
     });
 
     if (!userInfo || userInfo.password !== password) {
-      return null
+      return {
+        ok: false,
+        status: 401,
+        message: 'Invalid credentials'
+      }; // FIXED
     }
 
-    if (userInfo.status !== "active") {
+    if (userInfo.status !== 'active') {
       return {
+        ok: false,
         status: 403,
-        message: "Account inactive"
+        message: 'Account inactive'
       };
     }
 
+    const token = JwtUtil.generateToken(userInfo); // FIXED
+
+    return {
+      ok: true,
+      token
+    }; // FIXED
   }
 }

@@ -1,10 +1,7 @@
-import { User } from '../models/user.js';
+import { User } from '../models/user.js'; // FIXED
 
-export class UserController {
-  static async createUser(req, res) {
-}}
-
-async function createUser(req, res) {
+// Creates a new user after duplicate checks.
+export async function createUser(req, res) { // FIXED
   try {
     const { username, email } = req.body;
 
@@ -14,7 +11,7 @@ async function createUser(req, res) {
 
     if (exists) {
       return res.status(409).json({
-        message: "User already exists"
+        message: 'User already exists'
       });
     }
 
@@ -22,37 +19,48 @@ async function createUser(req, res) {
 
     return res.status(201).json({
       data: newUser,
-      userCount: await User.countDocuments(),
-      message: "User created successfully"
+      userCount: await User.countDocuments({ role: { $ne: 'admin' } }), // FIXED
+      message: 'User created successfully'
     });
-
   } catch (err) {
     console.error(err);
     return res.status(500).json({
-      message: "Server error while creating user"
+      message: 'Server error while creating user'
     });
   }
 }
 
-async function getUsers(req, res) {
+// Returns paginated non-admin users for admin dashboard.
+export async function getUsers(req, res) { // FIXED
   try {
-    const users = await User.find();
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+
+    const skip = (page - 1) * limit;
+    const userFilter = { role: { $ne: 'admin' } }; // FIXED
+
+    const totalUsers = await User.countDocuments(userFilter); // FIXED
+
+    const users = await User.find(userFilter) // FIXED
+      .skip(skip)
+      .limit(limit)
+      .sort({ createdAt: -1 });
 
     return res.status(200).json({
       data: users,
-      userCount: users.length,
-      message: "Users fetched successfully"
+      totalUsers,
+      totalPages: Math.ceil(totalUsers / limit),
+      currentPage: page,
     });
-
   } catch (err) {
-    console.error(err);
     return res.status(500).json({
-      message: "Server error"
+      message: 'Server error'
     });
   }
 }
 
-async function updateUser(req, res) {
+// Updates a single user by id.
+export async function updateUser(req, res) { // FIXED
   try {
     const { id } = req.params;
 
@@ -64,21 +72,18 @@ async function updateUser(req, res) {
 
     if (!updatedUser) {
       return res.status(404).json({
-        message: "User not found"
+        message: 'User not found'
       });
     }
 
     return res.status(200).json({
       data: updatedUser,
-      message: "User updated successfully"
+      message: 'User updated successfully'
     });
-
   } catch (err) {
     console.error(err);
     return res.status(500).json({
-      message: "Server error"
+      message: 'Server error'
     });
   }
 }
-
-module.exports = { createUser, getUsers, updateUser };

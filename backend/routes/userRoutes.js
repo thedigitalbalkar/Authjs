@@ -1,26 +1,14 @@
-/**
- * =====================================================
- * USER ROUTES
- * =====================================================
- */
+import express from 'express'; // FIXED
+import { createUser, getUsers, updateUser } from '../controllers/userController.js'; // FIXED
+import { authenticate, authorizeAdmin } from '../middlewares/auth.middleware.js'; // FIXED
 
-const express = require('express');
+export const userRoutes = express.Router(); // FIXED
 
-const {
-  createUser,
-  getUsers,
-  updateUser
-} = require('../controllers/userController');
+// Public signup/create endpoint.
+userRoutes.post('/', createUser);
 
-const {
-  authenticate,
-  authorizeAdmin
-} = require('../middleware/authMiddleware');
+// Admin-only list endpoint with pagination.
+userRoutes.get('/', authenticate, authorizeAdmin, getUsers);
 
-const router = express.Router();
-
-router.post('/', createUser);
-router.get('/', authenticate, authorizeAdmin, getUsers);
-router.put('/:id', authenticate, authorizeAdmin, updateUser);
-
-module.exports = router;
+// Admin-only user update endpoint.
+userRoutes.put('/:id', authenticate, authorizeAdmin, updateUser);
