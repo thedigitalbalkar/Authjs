@@ -1,5 +1,6 @@
 import { AuthService } from '../services/auth.service.js'; // FIXED
 
+// Handles login API response shape and status codes.
 export async function loginUser(req, res) { // FIXED
   try {
     const { inputValue, password } = req.body;

@@ -8,6 +8,14 @@
 // 6. Fetch location report
 // 7. Download CSV
 
+// Google Charts loader state used by reports tab.
+let chartsReady = false;
+if (window.google?.charts) {
+    google.charts.load("current", { packages: ["corechart"] });
+    google.charts.setOnLoadCallback(() => { chartsReady = true; });
+}
+
+
 const USERS_API = "http://localhost:8000/users";
 const REPORTS_API = "http://localhost:8000/reports";
 
@@ -16,6 +24,7 @@ let users = [];
 let currentPage = 1;
 let totalPages = 1;
 
+// Builds Authorization header from local JWT.
 function getAuthConfig() {
     const token = localStorage.getItem("token");
 
@@ -26,6 +35,7 @@ function getAuthConfig() {
     };
 }
 
+// Displays lightweight status notifications in admin panel.
 function showToast(message, type = "info") {
     const container = document.getElementById("toastContainer");
     if (!container) return;
@@ -100,6 +110,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const newPassword = document.getElementById("newPassword");
     const newStatus = document.getElementById("newStatus");
 
+    // Loads paginated users for dashboard table.
     function fetchUsers(page = 1) {
         currentPage = page;
 
@@ -176,6 +187,7 @@ document.addEventListener("DOMContentLoaded", function () {
         pagination.appendChild(nextBtn);
     }
 
+    // Loads location summary used in reports table and chart.
     function fetchReport() {
         axios.get(`${REPORTS_API}/locations`, getAuthConfig())
             .then(res => {
@@ -200,6 +212,8 @@ document.addEventListener("DOMContentLoaded", function () {
                     `;
                     locationReportEl.appendChild(row);
                 });
+                drawLocationChart(reportRows);
+
             })
             .catch(err => {
                 console.log("REPORT ERROR:", err.response?.data);
@@ -336,21 +350,68 @@ document.addEventListener("DOMContentLoaded", function () {
         newStatus.value = "active";
     });
 
-    document.querySelectorAll(".tab-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-            document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+    fetchUsers(1);
 
-            btn.classList.add("active");
+    // Sidebar tab switching between Users and Reports. 
+    const sidebarItems = document.querySelectorAll(".sidebar-item");
+    const tabContents = document.querySelectorAll(".tab-content");
 
-            const tab = btn.dataset.tab;
-            document.getElementById(tab + "Tab").classList.add("active");
+    sidebarItems.forEach(item => {
+        item.addEventListener("click", () => {
+            sidebarItems.forEach(i => i.classList.remove("active"));
+            tabContents.forEach(c => c.classList.remove("active"));
 
-            if (tab === "reports") {
-                fetchReport();
-            }
+            item.classList.add("active");
+
+            const sectionName = item.dataset.section;
+            const target = document.getElementById(sectionName + "Tab");
+            if (!target) return;
+            target.classList.add("active");
+
+            if (sectionName === "reports") fetchReport();
+
         });
     });
 
-    fetchUsers(1);
+    // Draws location bar chart from aggregated report rows.
+    function drawLocationChart(reportRows = []) {
+        if (!chartsReady || !window.google.visualization) return;
+        const chartEl = document.getElementById("locationChart");
+        if (!chartEl) return;
+
+        const data = new google.visualization.DataTable();
+        data.addColumn("string", "State");
+        data.addColumn("number", "Users");
+        data.addRows(reportRows.map(r => [r._id || "Unknown", Number(r.count) || 0]));
+
+        const options = {
+            // title: "Users by Location",
+            titleTextStyle: { color: "#1f2937", fontSize: 16, bold: true },
+            backgroundColor: "transparent",
+            colors: ["#2563eb"],
+            legend: { position: "none" },
+
+            chartArea: { left: 70, top: 50, width: "75%", height: "70%" },
+            hAxis: {
+                title: "Users",
+                minValue: 0,
+                textStyle: { color: "#374151", fontSize: 12 },
+                gridlines: { color: "#e5e7eb" }
+            },
+            //   vAxis: {
+            //     title: "State",
+            //     textStyle: { color: "#374151", fontSize: 12 }
+            //   },
+
+            bar: { groupWidth: "55%" },
+            animation: { startup: true, duration: 700, easing: "out" }
+        };
+
+
+        new google.visualization.BarChart(chartEl).draw(data, options);
+    }
+
 });
+
+
+

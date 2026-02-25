@@ -1,7 +1,9 @@
+// Auth business logic used by auth controller.
 import { User } from '../models/user.js'; // FIXED
 import { JwtUtil } from '../utils/jwt.util.js'; // FIXED
 
 export class AuthService {
+  // Validates credentials and returns token payload contract.
   static async login(inputValue, password) { // FIXED
     const userInfo = await User.findOne({
       $or: [

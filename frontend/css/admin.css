@@ -78,13 +78,28 @@ nav a i:hover {
 }
 
 /* MAIN */
+
+.admin-Layout {
+    display: flex;
+    flex-direction: row;
+    gap: 20px;
+}
+
 .admin-container {
+    flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
-    /* align-items: center; */
-    justify-content: center;
-    padding: 120px 120px;
+    align-items: center;
+    /* justify-content: center; */
+    padding: 80px 40px;
 }
+
+.admin-users {
+    width: 100%;
+    max-width: 1200px;
+}
+
 
 .tab-content {
     display: none;
@@ -93,6 +108,64 @@ nav a i:hover {
 .tab-content.active {
     display: block;
 }
+
+.admin-main {
+    flex: 1;
+    padding: 30px;
+    background: #f5f6fa;
+}
+
+
+
+.admin-sidebar {
+    width: 260px;
+    background: linear-gradient(180deg, #667eea, #764ba2);
+    color: white;
+    padding: 0 20px;
+    padding-top: 90px;
+    display: flex;
+    flex-direction: column;
+}
+
+.sidebar-title {
+    font-size: 20px;
+    margin-bottom: 25px;
+    text-align: center;
+    padding: 12px 15px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.sidebar-menu {
+    list-style: none;
+    padding: 0;
+}
+
+.sidebar-item {
+    padding: 12px 15px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.sidebar-item:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.sidebar-item.active {
+    background: rgba(255, 255, 255, 0.3);
+    font-weight: 600;
+}
+
+.admin-section {
+    display: none;
+}
+
+.admin-section.active {
+    display: block;
+}
+
 
 .admin-tabs {
     display: flex;
@@ -198,6 +271,27 @@ nav a i:hover {
     border-bottom: none;
 }
 
+.reports-grid {
+    display: grid;
+    grid-template-columns: 1fr 420px;
+    gap: 16px;
+    align-items: start;
+}
+
+.chart-card {
+    background: #fff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e6e6e6;
+    border-radius: 10px;
+    padding: 12px;
+    min-height: 420px;
+}
+
+#locationChart {
+    width: 100%;
+    height: 360px;
+}
+
 
 /* PAGE HEADER */
 .admin-header {
@@ -243,6 +337,7 @@ nav a i:hover {
     align-items: center;
     justify-content: space-between;
     margin-top: 16px;
+    margin-bottom: 15px;
 }
 
 .admin-actions button {
@@ -254,6 +349,7 @@ nav a i:hover {
 
 /* USERS TABLE */
 .users-table {
+    width: 100%;
     background: white;
     border: 1px solid #333;
     border-radius: 10px;
@@ -266,7 +362,7 @@ nav a i:hover {
 .table-row {
     display: grid;
     grid-template-columns: 1.5fr 1fr 1fr 2fr 1fr 1fr;
-    padding: 1rem;
+    padding: 16px 16px;
     align-items: center;
     font-size: 15px;
 }
@@ -629,6 +725,10 @@ nav a i:hover {
     .users-table {
         font-size: 14px;
     }
+
+    .reports-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 
@@ -700,28 +800,28 @@ nav a i:hover {
     }
 
     .table-row span:nth-child(1)::before {
-    content: "Name";
-}
+        content: "Name";
+    }
 
-.table-row span:nth-child(2)::before {
-    content: "Username";
-}
+    .table-row span:nth-child(2)::before {
+        content: "Username";
+    }
 
-.table-row span:nth-child(3)::before {
-    content: "Location";
-}
+    .table-row span:nth-child(3)::before {
+        content: "Location";
+    }
 
-.table-row span:nth-child(4)::before {
-    content: "Email";
-}
+    .table-row span:nth-child(4)::before {
+        content: "Email";
+    }
 
-.table-row span:nth-child(5)::before {
-    content: "Status";
-}
+    .table-row span:nth-child(5)::before {
+        content: "Status";
+    }
 
-.table-row span:nth-child(6)::before {
-    content: "Actions";
-}
+    .table-row span:nth-child(6)::before {
+        content: "Actions";
+    }
 
     .actions {
         justify-content: flex-end;
@@ -782,7 +882,9 @@ nav a i:hover {
         min-width: auto;
         width: calc(100vw - 40px);
     }
-}.pagination {
+}
+
+.pagination {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -806,5 +908,3 @@ nav a i:hover {
 .page-info {
     font-weight: 600;
 }
-
-

@@ -1,3 +1,4 @@
+// User schema/model used by auth, users, and reports APIs.
 import mongoose from 'mongoose'; // FIXED
 
 const userSchema = new mongoose.Schema({

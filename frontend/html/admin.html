@@ -44,70 +44,85 @@
         </nav>
     </header>
 
-    <main class="admin-container">
+    <div class="admin-Layout">
+        <aside class="admin-sidebar">
 
-        <section class="admin-header">
-            <h2>Admin Dashboard</h2>
-            <p>Manage users and control access</p>
-        </section>
+            <h3 class="sidebar-title">Dashboard</h3>
 
-        <section class="admin-users">
-            <div class="admin-users-header">
-                <h3>Users Management</h3>
-            </div>
+            <ul class="sidebar-menu">
+                <li class="sidebar-item active" data-section="users">
+                    👥Users
+                </li>
+                <li class="sidebar-item" data-section="reports">
+                    📊Reports
+                </li>
+            </ul>
 
-            <div class="admin-tabs">
-                <button class="tab-btn active" data-tab="users">Users</button>
-                <button class="tab-btn" data-tab="reports">Reports</button>
-            </div>
+        </aside>
 
-            <div id="usersTab" class="tab-content active">
-                <div class="actions2">
-                    <div class="search-wrapper">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                        <input type="text" id="userSearch" placeholder="Search users..." class="user-search" />
+        <main class="admin-container">
+            <section class="admin-users">
+
+                <div id="usersTab" class="tab-content active">
+                    <div class="actions2">
+                        <div class="search-wrapper">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="userSearch" placeholder="Search users..." class="user-search" />
+                        </div>
+
+                        <div class="admin-actions">
+                            <button id="addUserBtn" class="btn primary">+ Add New User</button>
+                        </div>
                     </div>
 
-                    <div class="admin-actions">
-                        <button id="addUserBtn" class="btn primary">+ Add New User</button>
-                    </div>
-                </div>
+                    <div class="users-table">
+                        <div class="table-head">
+                            <span>Name</span>
+                            <span>Username</span>
+                            <span>Location</span>
+                            <span>Email</span>
+                            <span>Status</span>
+                            <span>Actions</span>
+                        </div>
 
-                <div class="users-table">
-                    <div class="table-head">
-                        <span>Name</span>
-                        <span>Username</span>
-                        <span>Location</span>
-                        <span>Email</span>
-                        <span>Status</span>
-                        <span>Actions</span>
+                        <div id="adminUsersTable" class="table-body"></div>
                     </div>
 
-                    <div id="adminUsersTable" class="table-body"></div>
+                    <div id="usersPagination" class="pagination"></div>
                 </div>
 
-                <div id="usersPagination" class="pagination"></div>
-            </div>
-        </section>
+                <div id="reportsTab" class="tab-content">
+                    <div class="reports-summary">
+                        <div class="card">
+                            <h3>Total Users</h3>
+                            <p id="totalUsers">0</p>
+                        </div>
 
-        <div id="reportsTab" class="tab-content">
-            <div class="reports-summary">
-                <div class="card">
-                    <h3>Total Users</h3>
-                    <p id="totalUsers">0</p>
+                        <div class="card">
+                            <h3>Total States</h3>
+                            <p id="totalStates">0</p>
+                        </div>
+                    </div>
+
+                    <button id="downloadCSV">Download CSV</button>
+                    <div class="reports-grid">
+                        <div id="locationReport"></div>
+                        <div class="chart-card">
+                            <h3>Users by Location</h3>
+                            <div id="locationChart"></div>
+
+
+                        </div>
+                    </div>
+
                 </div>
 
-                <div class="card">
-                    <h3>Total States</h3>
-                    <p id="totalStates">0</p>
-                </div>
-            </div>
 
-            <button id="downloadCSV">Download CSV</button>
-            <div id="locationReport"></div>
-        </div>
+            </section>
 
-    </main>
+
+        </main>
+    </div>
 
     <footer class="dashboard-footer">
         <p>&copy; 2026 Gandhi Legacy - Admin Panel</p>
@@ -190,6 +205,7 @@
     <div id="toastContainer" class="toast-container"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script src="https://www.gstatic.com/charts/loader.js"></script>
     <script src="../js/admin.js" defer></script>
 </body>
 

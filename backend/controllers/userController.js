@@ -1,5 +1,6 @@
 import { User } from '../models/user.js'; // FIXED
 
+// Creates a new user after duplicate checks.
 export async function createUser(req, res) { // FIXED
   try {
     const { username, email } = req.body;
@@ -29,6 +30,7 @@ export async function createUser(req, res) { // FIXED
   }
 }
 
+// Returns paginated non-admin users for admin dashboard.
 export async function getUsers(req, res) { // FIXED
   try {
     const page = parseInt(req.query.page) || 1;
@@ -57,6 +59,7 @@ export async function getUsers(req, res) { // FIXED
   }
 }
 
+// Updates a single user by id.
 export async function updateUser(req, res) { // FIXED
   try {
     const { id } = req.params;

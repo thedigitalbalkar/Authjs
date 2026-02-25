@@ -1,6 +1,7 @@
 import { User } from '../models/user.js'; // FIXED
 import { Parser } from 'json2csv';
 
+// Aggregates non-admin users by location.
 export async function getLocationReport(req, res) {
   try {
     const report = await User.aggregate([
@@ -26,6 +27,7 @@ export async function getLocationReport(req, res) {
   }
 }
 
+// Exports non-admin user data as CSV.
 export async function exportUsersCSV(req, res) {
   try {
     const users = await User.find({ role: { $ne: 'admin' } }).lean(); // FIXED
