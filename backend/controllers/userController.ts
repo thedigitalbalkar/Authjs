@@ -92,15 +92,18 @@
 // TypeScript Version⤵
 import type { Request, Response } from 'express';
 import { User } from '../models/user.js'; // FIXED
+import bcrypt from 'bcrypt'
+import { createUserSchema, updateUserSchema } from '../validators/user.validator.js'
+
 
 type CreateUserBody = {
   fullName: string;
-  username?:string;
+  username?: string;
   location?: string;
-email?: string;
-passworn?: string;
-role?: string;
-status?: string;
+  email?: string;
+  password?: string;
+  role?: string;
+  status?: string;
 };
 
 type UpdateUserBody = Partial<CreateUserBody>;
@@ -113,12 +116,20 @@ type UsersQuery = {
 
 // Creates a new user after duplicate checks.
 export async function createUser(req: Request<unknown, unknown, CreateUserBody>, res: Response): Promise<Response> { // FIXED
-  try {
-    const { username, email } = req.body;
 
-if (!username || !email) {
+  const parsed = createUserSchema.safeParse(req.body)
+  if (!parsed.success) {
+    return res.status(400).json({ message: parsed.error.issues[0]?.message || 'Invalid input' })
+  }
+  const { username, email, password } = parsed.data
+
+
+  try {
+    const { username, email, password } = req.body;
+
+    if (!username || !email || !password) {
       return res.status(400).json({
-        message: 'Username and email are required'
+        message: 'Username, email and password are required'
       });
     }
 
@@ -132,7 +143,16 @@ if (!username || !email) {
       });
     }
 
-    const newUser = await User.create(req.body);
+    const hashedPassword = await bcrypt.hash(password, 10)
+
+    const newUser = await User.create({
+      ...req.body,
+      password: hashedPassword,
+    })
+
+    if (!password) {
+      return res.status(400).json({ message: 'Password is required' })
+    }
 
     return res.status(201).json({
       data: newUser,
@@ -176,7 +196,14 @@ export async function getUsers(req: Request<unknown, unknown, unknown, UsersQuer
 }
 
 // Updates a single user by id.
-export async function updateUser(req:Request<{id: string}, unknown, UpdateUserBody>, res: Response): Promise<Response> { 
+export async function updateUser(req: Request<{ id: string }, unknown, UpdateUserBody>, res: Response): Promise<Response> {
+
+  const parsed = updateUserSchema.safeParse(req.body)
+  if (!parsed.success) {
+    return res.status(400).json({ message: parsed.error.issues[0]?.message || 'Invalid input' })
+  }
+
+
   try {
     const { id } = req.params;
 

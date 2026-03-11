@@ -42,6 +42,7 @@
 // Auth business logic used by auth controller.
 import { User } from '../models/user.js'; // FIXED
 import { JwtUtil } from '../utils/jwt.util.js'; // FIXED
+import bcrypt from 'bcrypt'
 
 type LoginResult = | {
   ok: true;
@@ -63,12 +64,22 @@ export class AuthService {
       ]
     });
 
-    if (!userInfo || userInfo.password !== password) {
+    if (!userInfo) {
       return {
         ok: false,
         status: 401,
         message: 'Invalid credentials'
       }; // FIXED
+    }
+
+    const isPasswordValid = await bcrypt.compare(password, userInfo.password)
+
+    if (!isPasswordValid) {
+      return {
+        ok: false,
+        status: 401,
+        message: 'Invalid credentials'
+      }
     }
 
     if (userInfo.status !== 'active') {

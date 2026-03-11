@@ -11,12 +11,21 @@ dotenv.config();
 const app = express();
 const port: number = Number(process.env.PORT) || 8000;
 
+
+const allowedOrigins =  (process.env.FRONTEND_URL || 'http://localhost:5173')
+.split(',')
+.map((origin: string) => origin.trim())
+.filter(Boolean);
+
+app.use(
+  cors({
+    origin: (process.env.FRONTEND_URL || 'http://localhost:5173').split(',').map(s => s.trim()),
+    methods: ['GET', 'POST', 'PUT', 'DELETE'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  }),
+);
+
 app.use(express.json());
-
-if (process.env.IS_DEV === 'true') {
-  app.use(cors());
-}
-
 app.use('/users', userRoutes);
 app.use('/reports', reportRoutes);
 app.use('/', authRoutes);

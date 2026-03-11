@@ -4,7 +4,7 @@
     box-sizing: border-box;
 }
 
-body {
+.account-page {
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background-color: #f5f5f5;
     /* align-items: center; */
