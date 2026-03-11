@@ -1,4 +1,4 @@
-body {
+.signup-page {
     display: flex;
     justify-content: center;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -154,7 +154,7 @@ body {
 
 /* Mobile devices (480px and below) */
 @media (max-width: 480px) {
-    body {
+.signup-page {
         padding: 10px;
     }
 
